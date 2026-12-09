@@ -8,7 +8,7 @@ export default function Hero() {
   const r = useReducedMotion();
   const up = (d) => (r ? {} : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 0.5 } });
   return (
-    <section className="bg-navy text-white" aria-labelledby="hero-title">
+    <section id="home" className="bg-navy text-white" aria-labelledby="hero-title">
       <div className="grid lg:grid-cols-[1.05fr_1fr]">
         {/* Text */}
         <div className="flex items-center px-4 py-12 sm:px-8 lg:py-20 lg:pl-[max(2rem,calc((100vw-72rem)/2+1rem))] lg:pr-10">
@@ -32,7 +32,7 @@ export default function Hero() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[400%] group-focus-visible:translate-x-[400%] motion-reduce:hidden"
                 />
-                
+
                 {/* text roll: first label slides up, second slides in */}
                 <span className="block h-6 overflow-hidden">
                   <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">

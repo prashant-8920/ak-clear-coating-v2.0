@@ -1,8 +1,11 @@
+// `section` = the id of the matching section on the home page
 export const navigation = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Services", href: "/services" },
-  { label: "Products", href: "/#products" },
-  { label: "Projects", href: "/projects" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Home", href: "/", section: "home" },
+  { label: "About Us", href: "/about", section: "about" },
+  { label: "Services", href: "/services", section: "services" },
+  { label: "Products", href: "/#products", section: "products" },
+  { label: "Projects", href: "/projects", section: "projects" },
+  { label: "Contact Us", href: "/contact", section: "consultation" },
 ];
+
+

@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Droplets, Facebook, Instagram, Youtube, Phone, Mail, MessageCircle } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { navigation } from "@/data/navigation";
 import { siteConfig as s } from "@/config/site";
 import { waLink } from "@/lib/utils";
+import useScrollSpy from "@/lib/useScrollSpy";
 
 export function Logo({ light = false }) {
   return (
@@ -18,13 +19,39 @@ export function Logo({ light = false }) {
 }
 
 const socials = [[Facebook, "Facebook", s.social.facebook], [Instagram, "Instagram", s.social.instagram], [Youtube, "YouTube", s.social.youtube]];
+const sectionIds = navigation.map((n) => n.section);
 
 export default function Navbar({ topBar }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const reduce = useReducedMotion();
   const path = usePathname();
+  const onHome = path === "/";
+  const spy = useScrollSpy(sectionIds, onHome);
   const menuBtn = useRef(null);
   const drawer = useRef(null);
-  const isActive = (href) => href === path;
+
+  // on the home page the active link follows the scroll; elsewhere it follows the page
+  const isActive = (n) => (onHome ? spy === n.section : path === n.href);
+  const hrefFor = (n) => (onHome ? `/#${n.section}` : n.href);
+
+  function go(e, n) {
+    setOpen(false);
+    if (!onHome) return;
+    const el = document.getElementById(n.section);
+    if (!el) return;
+    e.preventDefault();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", `/#${n.section}`);
+  }
+
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 60);
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
 
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -57,12 +84,11 @@ export default function Navbar({ topBar }) {
     <>
       {/* Blue top bar with hanging logo tab (sticky on mobile only) */}
       <header className="sticky top-0 z-40 bg-brand md:static md:bg-navy">
-  <div className="flex items-stretch border-b-4 border-white md:items-start md:border-b-0">
-    <div className="bg-brand py-3 pl-4 pr-4 md:rounded-br-[28px] md:border-b-4 md:border-r-4 md:border-white md:pl-6 md:pr-12">
-      <Logo light />
-    </div>
-    <div className="flex flex-1 items-center justify-end bg-brand pr-3 md:h-[38px] md:self-start md:border-b-4 md:border-white md:pr-0">
-           
+        <div className="flex items-stretch border-b-4 border-white md:items-start md:border-b-0">
+          <div className="bg-brand py-3 pl-4 pr-4 md:rounded-br-[28px] md:border-b-4 md:border-r-4 md:border-white md:pl-6 md:pr-12">
+            <Logo light />
+          </div>
+          <div className="flex flex-1 items-center justify-end bg-brand pr-3 md:h-[38px] md:self-start md:border-b-4 md:border-white md:pr-0">
             {topBar}
             <button ref={menuBtn} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-drawer" aria-label="Open menu"
               className="grid h-11 w-11 place-items-center rounded-lg bg-white/15 text-white transition active:scale-95 md:hidden"><Menu size={22} /></button>
@@ -70,28 +96,37 @@ export default function Navbar({ topBar }) {
         </div>
       </header>
 
-      {/* White menu bar (desktop) */}
-      <nav aria-label="Main" className="sticky top-0 z-30 hidden bg-navy pt-4 md:block">
-        <div className="bg-white shadow">
+      {/* White menu bar (desktop): becomes compact after scrolling */}
+      <nav aria-label="Main" className={`sticky top-0 z-30 hidden bg-navy transition-[padding] duration-300 md:block ${scrolled ? "pt-0" : "pt-4"}`}>
+        <div className={`bg-white transition-shadow duration-300 ${scrolled ? "shadow-lg" : "shadow"}`}>
           <ul className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
             {navigation.map((n) => {
-              const active = isActive(n.href);
+              const active = isActive(n);
               return (
-                <li key={n.href}>
+                <li key={n.label}>
                   <Link
-                    href={n.href}
+                    href={hrefFor(n)}
+                    onClick={(e) => go(e, n)}
                     aria-current={active ? "page" : undefined}
-                    className={`group relative block overflow-hidden px-4 py-1.5 text-sm font-medium transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none ${active
-                        ? "rounded-l-md bg-accent pr-7 text-white [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)]"
-                        : "rounded-md text-navy hover:bg-accent/15 hover:ring-2 hover:ring-accent/25 focus-visible:bg-accent/15"
+                    className={`group relative block rounded-md py-1.5 pl-4 pr-6 text-sm font-medium transition-[color,background-color,box-shadow] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none ${active ? "text-white" : "text-navy hover:bg-accent/15 hover:ring-2 hover:ring-accent/25 focus-visible:bg-accent/15"
                       }`}
                   >
-                    {/* shine streak */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[400%] group-focus-visible:translate-x-[400%] motion-reduce:hidden"
-                    />
-                    {/* text roll: first label slides up, second slides in */}
+                    {/* the orange tab: one shared element that glides between links */}
+                    {active && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-l-md bg-accent [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)]"
+                        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+
+                    {/* shine streak (clipped inside its own box) */}
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-md">
+                      <span className="absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[400%] group-focus-visible:translate-x-[400%] motion-reduce:hidden" />
+                    </span>
+
+                    {/* text roll */}
                     <span className="relative block h-5 overflow-hidden">
                       <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
                         <span className="flex h-5 items-center whitespace-nowrap">{n.label}</span>
@@ -123,9 +158,9 @@ export default function Navbar({ topBar }) {
               <nav aria-label="Mobile">
                 <ul className="space-y-1">
                   {navigation.map((n) => (
-                    <li key={n.href}>
-                      <Link href={n.href} onClick={() => setOpen(false)} aria-current={isActive(n.href) ? "page" : undefined}
-                        className={`block rounded-xl px-4 py-3.5 text-base font-semibold transition-colors ${isActive(n.href) ? "bg-accent text-white" : "hover:bg-white/10"}`}>{n.label}</Link>
+                    <li key={n.label}>
+                      <Link href={hrefFor(n)} onClick={(e) => go(e, n)} aria-current={isActive(n) ? "page" : undefined}
+                        className={`block rounded-xl px-4 py-3.5 text-base font-semibold transition-colors ${isActive(n) ? "bg-accent text-white" : "hover:bg-white/10"}`}>{n.label}</Link>
                     </li>
                   ))}
                 </ul>

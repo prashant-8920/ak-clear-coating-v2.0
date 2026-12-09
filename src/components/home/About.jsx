@@ -12,7 +12,7 @@ const facts = [
 
 export default function About() {
   return (
-    <section className="px-4 py-12 sm:py-16" aria-label="About us">
+    <section id="about" className="px-4 py-12 sm:py-16" aria-label="About us">
       <div className="mx-auto max-w-6xl">
         <SectionHeading title="About" accent="AK Clear Coating" subtitle="Trusted waterproofing contractors in Delhi NCR" />
         <div className="grid items-center gap-8 md:grid-cols-2">
