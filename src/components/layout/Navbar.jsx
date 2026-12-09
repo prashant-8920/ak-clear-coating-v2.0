@@ -56,12 +56,13 @@ export default function Navbar({ topBar }) {
   return (
     <>
       {/* Blue top bar with hanging logo tab (sticky on mobile only) */}
-      <header className="sticky top-0 z-40 bg-navy md:static">
-        <div className="flex items-stretch md:items-start">
-          <div className="rounded-br-[28px] border-b-4 border-r-4 border-white bg-brand py-3 pl-4 pr-8 sm:pl-6 sm:pr-12">
-            <Logo light />
-          </div>
-          <div className="flex flex-1 items-center justify-end border-b-4 border-white bg-brand pr-3 md:h-[38px] md:self-start md:pr-0">
+      <header className="sticky top-0 z-40 bg-brand md:static md:bg-navy">
+  <div className="flex items-stretch border-b-4 border-white md:items-start md:border-b-0">
+    <div className="bg-brand py-3 pl-4 pr-4 md:rounded-br-[28px] md:border-b-4 md:border-r-4 md:border-white md:pl-6 md:pr-12">
+      <Logo light />
+    </div>
+    <div className="flex flex-1 items-center justify-end bg-brand pr-3 md:h-[38px] md:self-start md:border-b-4 md:border-white md:pr-0">
+           
             {topBar}
             <button ref={menuBtn} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-drawer" aria-label="Open menu"
               className="grid h-11 w-11 place-items-center rounded-lg bg-white/15 text-white transition active:scale-95 md:hidden"><Menu size={22} /></button>
@@ -73,14 +74,34 @@ export default function Navbar({ topBar }) {
       <nav aria-label="Main" className="sticky top-0 z-30 hidden bg-navy pt-4 md:block">
         <div className="bg-white shadow">
           <ul className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-            {navigation.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`block px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${isActive(n.href)
-                    ? "rounded-l-md bg-accent pr-7 text-white [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)]"
-                    : "rounded-md text-navy hover:text-brand"}`}>{n.label}</Link>
-              </li>
-            ))}
+            {navigation.map((n) => {
+              const active = isActive(n.href);
+              return (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`group relative block overflow-hidden px-4 py-1.5 text-sm font-medium transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none ${active
+                        ? "rounded-l-md bg-accent pr-7 text-white [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)]"
+                        : "rounded-md text-navy hover:bg-accent/15 hover:ring-2 hover:ring-accent/25 focus-visible:bg-accent/15"
+                      }`}
+                  >
+                    {/* shine streak */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[400%] group-focus-visible:translate-x-[400%] motion-reduce:hidden"
+                    />
+                    {/* text roll: first label slides up, second slides in */}
+                    <span className="relative block h-5 overflow-hidden">
+                      <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
+                        <span className="flex h-5 items-center whitespace-nowrap">{n.label}</span>
+                        <span aria-hidden="true" className={`flex h-5 items-center whitespace-nowrap ${active ? "text-white" : "text-brand"}`}>{n.label}</span>
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </nav>

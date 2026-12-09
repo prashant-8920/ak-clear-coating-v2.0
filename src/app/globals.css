@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
-body { @apply bg-paper text-navy antialiased; overflow-x: hidden; }
+html { overflow-x: clip; }
+body { @apply bg-paper text-navy antialiased; max-width: 100%; overflow-x: clip; }
+@supports not (overflow-x: clip) { body { overflow-x: hidden; } }
 .wood { background: repeating-linear-gradient(90deg, #1b1b1d 0 3px, #222226 3px 9px), #1b1b1d; }
 :focus-visible { outline: 3px solid #f2a03d; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

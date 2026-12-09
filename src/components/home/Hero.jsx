@@ -20,10 +20,34 @@ export default function Hero() {
               Expert waterproofing solutions for roofs, terraces, basements and more. Get long-lasting protection with AK Clear Coating &amp; Construction.
             </motion.p>
             <motion.div {...up(0.2)} className="mt-8">
-              <Link href="/contact"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white shadow-[5px_5px_0_0_#f6f9fd] transition duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:shadow-[3px_3px_0_0_#f6f9fd]">
-                Get a Free Inspection <ArrowRight size={16} aria-hidden />
+
+              <Link
+
+                href="/contact"
+                className="group relative inline-flex min-h-[52px] items-center gap-3 rounded-full bg-gradient-to-r from-accent via-[#ff8a3d] to-accent bg-[length:200%_100%] bg-[position:0%_0%] py-2 pl-6 pr-2 text-sm font-bold text-navy shadow-[0_8px_24px_-8px_rgba(242,160,61,0.8)] transition-[background-position,transform,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[position:100%_0%] hover:shadow-[0_14px_32px_-8px_rgba(242,160,61,0.95)] focus-visible:bg-[position:100%_0%] active:translate-y-0 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:pl-7 sm:text-base"
+              >
+
+                {/* shine streak */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[400%] group-focus-visible:translate-x-[400%] motion-reduce:hidden"
+                />
+                
+                {/* text roll: first label slides up, second slides in */}
+                <span className="block h-6 overflow-hidden">
+                  <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
+                    <span className="flex h-6 items-center whitespace-nowrap">Get a Free Inspection</span>
+                    <span className="flex h-6 items-center whitespace-nowrap" aria-hidden="true">Get a Free Inspection</span>
+                  </span>
+                </span>
+
+                {/* arrow circle: flips colour and the arrow turns upward */}
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-navy text-white transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:bg-white group-hover:text-navy group-focus-visible:bg-white group-focus-visible:text-navy motion-reduce:transition-none">
+                  <ArrowRight size={18} aria-hidden className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-45 group-focus-visible:-rotate-45 motion-reduce:transition-none" />
+                </span>
               </Link>
+
+              <p className="mt-3 text-xs text-white/70">Free site visit · Reply within 24 hours</p>
             </motion.div>
           </div>
         </div>
